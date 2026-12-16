@@ -1,0 +1,20 @@
+# media and generated output: never commit
+*.mp4
+*.MP4
+*.mov
+*.wav
+*.mp3
+*.prproj
+FINAL_*.xml
+USER_*.xml
+FLOW_*.xml
+*_RAW_clean.xml
+videos/
+finals*/
+graphics/
+music_pixabay/
+images_unsplash/
+footage/
+__pycache__/
+*.pyc
+.DS_Store
