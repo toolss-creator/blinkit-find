@@ -1,74 +1,48 @@
 # blinkit-find
 
-Scripts and a style guide for editing **"I found this on Blinkit"** product Reels (9:16, 30–40 s) in
-Adobe Premiere Pro. They take raw camera clips to a finished, engaging reel: a clean voice, funny
-upbeat music, Blinkit-themed motion graphics, product cards and sound effects. Every element sits on
-its own track so you can still adjust it by hand.
+Scripts, style guide and a ready-made Claude brief for editing **"I found this on Blinkit"** product Reels (9:16,
+~40 s) in Adobe Premiere Pro: clean voice, funny energetic music, comic sound effects, Blinkit-themed motion
+graphics and product cards — every element on its own track, all motion on a Transform effect, nothing ever covering
+the face.
 
-**The house style is in [STYLE.md](STYLE.md). Read it first.** If you use Claude Code in this folder, it
-follows the style automatically (see `CLAUDE.md` and `.claude/skills/blinkit-reel-style`).
-
-## What you need
-
-- macOS, Adobe Premiere Pro, `ffmpeg`, [`uv`](https://github.com/astral-sh/uv)
-- Python packages: `numpy`, `pillow`, `numba`, `openai-whisper`. DeepFilterNet is loaded on demand by `uv`.
-- Poppins ExtraBold and ExtraBold Italic fonts
-- Your own music and photos (free for commercial use). The list is in [assets/SOURCES.md](assets/SOURCES.md).
-
-Put your camera clips in `footage/`, or set `REEL_SRC=/path/to/clips`.
+| Start here | |
+|---|---|
+| **[PROMPT.md](PROMPT.md)** / `Blinkit-Find-Editing-Brief.pdf` | give this to Claude on any computer: how we work + the style |
+| **[STYLE.md](STYLE.md)** | every rule in detail |
+| **[SETUP.md](SETUP.md)** | set up a new Mac (Premiere, Claude, MCP Bridge, tools) |
 
 ## Pipeline
 
-Premiere is driven through **FCP7 XML**: each script writes an `.xml` file, and you bring it in with
-*File → Import*.
-
-| Step | What | Script |
+| Step | What | How |
 |---|---|---|
-| 1 | Extract audio, then a production voice clean (mono, both ears, −14 LUFS) | `tools/clean_voice.py <clip>` |
-| 2 | Remove traffic, horns and background noise so only the voice is left | `tools/isolate_voice.sh videos/<clip>/voice_clean.wav` |
-| 3 | Transcribe with word timings | `whisper videos/<clip>/voice16k.wav --word_timestamps True` |
-| 4 | **Flow cut** for approval: picture plus voice, section markers, cuts snapped to pauses | `flows.py` (story) → `build_flow.py` |
-| 5 | Raw-clip sequences, if you'd rather build the flow yourself | `build_raw.py` |
-| 6 | Export your approved flow sequence from Premiere as `USER_<key>.xml` | in Premiere |
-| 7 | **Finish:** zoom drift, centring, header, hook, motion emoji, product cards, bursts, notification, particles, music, SFX | `finish_reels.py <key> …` → `FINAL_<key>.xml` |
-| 8 | Import `FINAL_<key>.xml`, then copy everything into your sequence | in Premiere |
+| 1 | Clean voice (mono, noise removed, −14 LUFS) + transcript with word timings | `tools/voice.sh <clip>` |
+| 2 | **Flow** for approval: picture + voice, cuts snapped to pauses, section markers | entry in `flows.py` → `build_flow.py <key>` → import `FLOW_<key>.xml` |
+| 3 | Editor approves or re-cuts the flow in Premiere | — |
+| 4 | Export the editor's flow | `tools/ppro/export_flow.jsx` (`$.global.KEY="<key>"`) → `USER_<key>.xml` |
+| 5 | Describe the finish: graphics, cards, jokes, SFX, music | entry in `reel_configs.py` (`REELS[key]`, `FUNNY[key]`) |
+| 6 | Build graphics, zoom/centre keys, music bed, SFX | `finish_flow.py <key>` |
+| 7 | Funny music level, comic SFX, fill every gap > 2 s | `funny_audio.py <key>` |
+| 8 | Find graphics that would cover the face | `face_clearance.py <key>` |
+| 9 | Put it all into the open sequence (Transform effects) | `apply_plan_ppro.py <key>` → run `finals_v4/<key>/apply.jsx` |
+| 10 | Move graphics off the face, tidy the Project panel | `tools/ppro/apply_face_moves.jsx`, `tools/ppro/organize_bins.jsx` |
 
-To run the finishing step:
+Python steps run with:
 
 ```bash
-uv run -q --with pillow --with numpy --with numba python -I finish_reels.py pen santa hat tree
+uv run -q --with pillow --with numpy --with numba --with scipy python finish_flow.py <key>
 ```
 
-Each reel is one config entry in the `REELS` / `EXTRA` dicts in `finish_reels.py`:
-- `music`, `title`, `emoji`, `zoom`
-- `boxes`, `cards`, `badge`, `hook`, `elems` (motion emoji)
-- `react` (bursts), `notif`, `rating`, `particles`, `sfx`
-
-All times are in sequence seconds, taken from the transcript.
+`.jsx` files run inside Premiere through the MCP Bridge (`ppro_run_extendscript` → `$.evalFile(...)`), with the
+reel's sequence active.
 
 ### Other scripts
-- `build_reel.py` / `reels.py`: the earlier all-in-one builder (cut, graphics and sound) from a config.
-- `make_cut.py`, `make_graphics.py`, `make_sound.py`, `make_cute_sfx.py`: the first reel. They hold the
-  synth SFX library (pop, whoosh, ding, boing, sparkle, heart, jingle, mwah…) that the other scripts reuse.
-- `center_subject.py` + `tools/face.swift`: centre the subject in every shot using Apple Vision face detection.
-- `docs/reference-breakdown.md`: a breakdown of the reference reels this style is based on.
-
-## Track layout of a finished reel
-
-| Track | Contents |
-|---|---|
-| V1 | Clips, with zoom and centring |
-| V2 | B-roll and particles |
-| V3 / V4 | Header logo / title |
-| V5 / V6 | Left / right product cards |
-| V7 / V8 | Red boxes / box text |
-| V9 | ⚡ badge |
-| V10 | Stickers |
-| V11 / V12 | Motion emoji, left / right |
-| V13 + | Reaction bursts, hook, notification, rating |
-| A1 | Voice |
-| A2 | Music |
-| A3 + | SFX |
+- `finish_reels.py`: the graphics / music / SFX engine the finish step uses (and the older XML-based finisher).
+- `make_sound.py`, `make_cute_sfx.py`: the synthesized SFX library (pop, whoosh, ding, boing, sparkle, scratch,
+  wow, aww, angel, mwah, cash, squeak, nom, jingle, slide whistle, drumroll…).
+- `tools/face.swift`, `tools/facebox.swift`, `center_subject.py`: Apple Vision face detection and centring.
+- `build_raw.py`: full raw clip + clean voice sequences, if the editor wants to build the flow alone.
+- `build_reel.py`, `reels.py`, `make_cut.py`, `make_graphics.py`: the earlier all-in-one builders.
+- `docs/reference-breakdown.md`: the reference reels this style is based on.
 
 ## Licence
 

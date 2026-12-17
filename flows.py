@@ -63,4 +63,33 @@ FLOWS = {
         ("C1443", 373.8, 377.3, "CTA - you should try, buy two"),
         ("C1443", 386.3, 387.5, "FUNNY END - do you want to eat this?"),
     ]),
+    "avocado2": dict(name="REEL - Avocado Soft Toy (C1450)", rotation=90, cuts=[
+        ("C1450", 26.02, 32.36, "HOOK - Blinkit Find: something you and your bandi will love"),
+        ("C1450", 33.14, 39.18, None),            # under 150, will literally blow your mind - and it's very cute
+        ("C1450", 43.18, 47.02, "UNBOXING + FUNNY - ripped the paper in excitement"),
+        ("C1450", 47.46, 62.10, "TALK - soft toy / keychain / reminds you to eat healthy"),
+        ("C1450", 81.56, 87.12, "CTA - comment avocado"),
+        ("C1450", 88.76, 91.42, "FUNNY - so how was it? it was great"),
+    ]),
+    "heartpen": dict(name="REEL - Heart Pen Gift (C1454)", rotation=0, cuts=[
+        ("C1454", 12.90, 19.04, "HOOK - a gift for New Year / Christmas, everyone will like it"),
+        ("C1454", 47.66, 51.18, "REVEAL - it's a heart-shaped pen"),
+        ("C1454", 59.20, 63.36, "UNBOXING + FUNNY - 'professional' unboxing"),
+        ("C1454", 68.76, 70.58, None),
+        ("C1454", 100.60, 105.20, "FUNNY - I'm not a professional unboxer... here's the pen"),
+        ("C1454", 109.30, 113.34, "TALK - feels premium, only Rs 300"),
+        ("C1454", 117.08, 119.06, None),
+        ("C1454", 152.10, 154.18, "HEART - the pen may end, your love won't"),
+        ("C1454", 163.12, 166.10, "REFILL - remember your love whenever you write"),
+        ("C1454", 167.44, 170.22, "CTA - comment pen, link in DM"),
+    ]),
+    "santacap": dict(name="REEL - Light-up Santa Cap (C1456)", rotation=0, cuts=[
+        ("C1456", 5.28, 11.78, "HOOK - Christmas on a budget, delivered in 10 minutes"),
+        ("C1456", 13.20, 20.30, "REVEAL - and that product is... this. Not a simple cap"),
+        ("C1456", 29.34, 35.96, "TALK - it's different: it lights up"),
+        ("C1456", 36.74, 39.28, "FUNNY - put it on, it ruins my hair"),
+        ("C1456", 40.60, 48.14, "FUNNY - looks so good... lights on, I know I am not looking good, but you might"),
+        ("C1456", 66.46, 70.84, "FUNNY - don't want it? take it for your husband"),
+        ("C1456", 122.26, 125.52, "CTA - want the link? just comment"),
+    ]),
 }

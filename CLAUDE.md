@@ -1,7 +1,8 @@
 # Blinkit Find reels
 
-This repo edits "I found this on Blinkit" product Reels in Premiere Pro, using FCP7 XML.
+This repo edits "I found this on Blinkit" product Reels in Premiere Pro, driven through the Adobe MCP Bridge.
 
-- Follow **STYLE.md** for every edit. The skill `.claude/skills/blinkit-reel-style` sums up the rules.
-- Pipeline and scripts are in **README.md**.
+- Read **PROMPT.md** (the brief: how we work and the style) and **STYLE.md** (every rule) before any edit.
+  The skill `.claude/skills/blinkit-reel-style` sums up the rules people break most.
+- Pipeline and scripts: **README.md**. Setting up a new computer: **SETUP.md**.
 - Never commit media (video, audio, music, photos, Premiere projects or exported XML with local paths).
